@@ -1,41 +1,63 @@
-<h2>Weather Forecast</h2>
+<!-- Main Container -->
+<div class="container">
+  <!-- Header section -->
+  <div class="header">
+    <div>
+      <h1>Weather Dashboard</h1>
+      <p>Live Weather Forecast</p>
+    </div>
+    <!-- Refresh button -->
+    <button (click)="loadWeather()">Refresh</button>
+  </div>
 
-@if (loading()) {
+  <!-- Loader section -->
+  @if (loading()) {
+    <div class="loading">Loading Weather Data...</div>
+  }
 
-<p>Loading weather data...</p>
+  <!-- Error section -->
+  @else if (error()) {
+    <div class="error">
+      {{ error() }}
+    </div>
+  }
+  <!-- Main content -->
+  @else {
+    <!-- Summary Card -->
+    <div class="summary-card">
+      <h3>Total Forecast Records</h3>
 
-} @else if (error()) {
+      <span>{{ weather().length }}</span>
+    </div>
 
-<p>{{ error() }}</p>
-
-} @else {
-
-<table border="1">
-
-    <thead>
-        <tr>
+    <!-- Table Container -->
+    <div class="table-container">
+      <table>
+        <!-- Table Header -->
+        <thead>
+          <tr>
             <th>Date</th>
             <th>Temperature (°C)</th>
             <th>Temperature (°F)</th>
             <th>Summary</th>
-        </tr>
-    </thead>
+          </tr>
+        </thead>
 
-    <tbody>
+        <!-- Table Body -->
+        <tbody>
+          @for (item of weather(); track item.date) {
+            <tr [class.hot]="isHot(item.temperatureC)">
+              <td>{{ item.date | date: 'mediumDate' }}</td>
 
-        @for (item of weather(); track item.date) {
+              <td>{{ item.temperatureC }} °C</td>
 
-        <tr>
-            <td>{{ item.date | date:'mediumDate' }}</td>
-            <td>{{ item.temperatureC }}</td>
-            <td>{{ item.temperatureF }}</td>
-            <td>{{ item.summary }}</td>
-        </tr>
+              <td>{{ item.temperatureF }} °F</td>
 
-        }
-
-    </tbody>
-
-</table>
-
-}
+              <td>{{ item.summary }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -11,23 +11,38 @@ import { Weather } from '../../models/weather.model';
   styleUrl: './weather.css'
 })
 export class WeatherComponent implements OnInit {
-
-  private service = inject(WeatherService);
-
+  // Varibles for storing and updating
   weather = signal<Weather[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
 
+  constructor(private service: WeatherService) { }
+
   ngOnInit(): void {
+    this.loadWeather();
+  }
+
+  // function to load weather data from the service
+  loadWeather(): void {
+
+    this.loading.set(true);
+    this.error.set(null);
+
     this.service.getWeather().subscribe({
       next: (data) => {
         this.weather.set(data);
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Failed to load weather data.');
+        this.error.set('Unable to load weather information. Please try again.');
         this.loading.set(false);
       }
     });
   }
+
+  // function to check if the temperature is hot
+  isHot(temp: number): boolean {
+    return temp > 30;
+  }
+
 }
